@@ -8,8 +8,8 @@ from services.translation_service import translate_resume_locally
 from services.pdf_generator import generate_resume_pdf
 
 SAMPLE_RESUME = """
-王文东
-男 | 28岁 | 13800138000 | wang@example.com | 北京市
+张三
+男 | 28岁 | 13800138000 | zhangsan@example.com | 北京市
 
 教育经历
 2019年9月 - 2023年6月 | 清华大学 | 计算机科学与技术 | 本科
@@ -64,3 +64,4 @@ if __name__ == "__main__":
     print("\n" + "=" * 60)
     print("全流程测试通过！")
     print("=" * 60)
+

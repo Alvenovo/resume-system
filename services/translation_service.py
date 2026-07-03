@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import json, re
 from typing import Dict, Any
 
@@ -107,7 +107,6 @@ MAP = {
     '出生年月': '生年月日', '就读院校': '在学大学',
     '政治面貌': '政治的身分', '籍贯': '出身地',
     '身高': '身長', '民族': '民族',
-    '浙江衢州': '浙江省衢州',
     '目前就读': '現在在学中',
     '的': 'の',
     '与': 'と',
@@ -252,3 +251,4 @@ async def translate_via_dify(data, dify_base_url, dify_api_key):
             return out
     except:
         return translate_resume_locally(data)
+
