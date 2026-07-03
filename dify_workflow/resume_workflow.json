@@ -1,0 +1,133 @@
+﻿{
+  "version": "0.1.3",
+  "kind": "workflow",
+  "app": {
+    "mode": "workflow",
+    "name": "中文简历解析与日文翻译",
+    "description": "上传中文简历 → 文本提取 → 结构化解析 → 日文翻译 → 输出",
+    "icon": "📄",
+    "use_icon_as_answer_icon": false
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "start",
+        "title": "开始",
+        "desc": "接收简历文件上传",
+        "position": { "x": 80, "y": 150 },
+        "data": {
+          "type": "start",
+          "variables": [
+            {
+              "variable": "resume_file",
+              "label": "简历文件",
+              "type": "file",
+              "required": true,
+              "allowed_extensions": [".pdf", ".docx", ".doc", ".jpg", ".png"]
+            }
+          ]
+        }
+      },
+      {
+        "id": "doc_extractor",
+        "type": "document-extractor",
+        "title": "文档文本提取",
+        "desc": "从PDF/DOCX/图片中提取文本",
+        "position": { "x": 300, "y": 80 },
+        "data": {
+          "type": "document-extractor",
+          "variable_selector": ["start", "resume_file"]
+        }
+      },
+      {
+        "id": "llm_extract",
+        "type": "llm",
+        "title": "LLM信息抽取",
+        "desc": "LLM提取结构化JSON",
+        "position": { "x": 520, "y": 80 },
+        "data": {
+          "type": "llm",
+          "model": {
+            "provider": "openai",
+            "name": "gpt-4o",
+            "mode": "chat",
+            "completion_params": { "temperature": 0.1, "max_tokens": 4096 }
+          },
+          "prompt_template": [
+            {
+              "role": "system",
+              "text": "你是中文简历解析专家。从简历文本提取信息，严格按JSON输出。未提及的字段用空字符串\"\"或空数组[]。只输出JSON。"
+            },
+            {
+              "role": "user",
+              "text": "请从以下简历文本提取结构化信息：\n\n---\n{{#doc_extractor.text#}}\n---\n\n严格输出JSON（不要Markdown标记）：\n{\n  \"basic_info\": {\"name\": \"\", \"gender\": \"\", \"age\": \"\", \"phone\": \"\", \"email\": \"\", \"address\": \"\", \"current_position\": \"\"},\n  \"education\": [{\"school\": \"\", \"major\": \"\", \"degree\": \"\", \"start_date\": \"\", \"end_date\": \"\"}],\n  \"work_experience\": [{\"company\": \"\", \"position\": \"\", \"start_date\": \"\", \"end_date\": \"\", \"description\": \"\"}],\n  \"skills\": [],\n  \"certificates\": [{\"name\": \"\", \"date\": \"\"}],\n  \"projects\": [{\"name\": \"\", \"role\": \"\", \"start_date\": \"\", \"end_date\": \"\", \"description\": \"\"}]\n}\n\n规则：手机号11位，邮箱含@，日期YYYY-MM格式，按时间倒序排列。"
+            }
+          ],
+          "memory": { "role_prefix": { "user": "", "assistant": "" }, "window": { "enabled": false } },
+          "vision": { "enabled": false }
+        }
+      },
+      {
+        "id": "llm_translate",
+        "type": "llm",
+        "title": "LLM日文翻译",
+        "desc": "将JSON翻译为日文",
+        "position": { "x": 740, "y": 80 },
+        "data": {
+          "type": "llm",
+          "model": {
+            "provider": "openai",
+            "name": "gpt-4o",
+            "mode": "chat",
+            "completion_params": { "temperature": 0.1, "max_tokens": 4096 }
+          },
+          "prompt_template": [
+            {
+              "role": "system",
+              "text": "あなたはプロの日中翻訳者です。中国語の履歴書JSONを日本のビジネス向け日本語に翻訳してください。敬語（です・ます調）を使用。役職名をローカライズ。日付は「YYYY年MM月」。JSON構造は変更せず翻訳結果のみ出力。"
+            },
+            {
+              "role": "user",
+              "text": "以下のJSONを日本語に翻訳してください（構造はそのまま、値のみ翻訳）：\n\n```json\n{{#llm_extract.text#}}\n```\n\n翻訳ガイド：\n- 学位: 本科→学士、硕士→修士、博士→博士、大专→短期大学\n- 職位: 软件工程师→ソフトウェアエンジニア、项目经理→プロジェクトマネージャー\n- 性別: 男→男性、女→女性\n- スキル: 机器学习→機械学習、深度学习→ディープラーニング、数据分析→データ分析\n- 日付: 2023-03→2023年3月\n\n翻訳後のJSONのみ出力："
+            }
+          ],
+          "memory": { "role_prefix": { "user": "", "assistant": "" }, "window": { "enabled": false } },
+          "vision": { "enabled": false }
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "title": "输出结果",
+        "desc": "输出原始JSON和日文JSON",
+        "position": { "x": 960, "y": 150 },
+        "data": {
+          "type": "end",
+          "outputs": [
+            {
+              "variable": "original_json",
+              "value_selector": ["llm_extract", "text"],
+              "value_type": "string",
+              "label": "中文解析JSON"
+            },
+            {
+              "variable": "translated_json",
+              "value_selector": ["llm_translate", "text"],
+              "value_type": "string",
+              "label": "日文翻译JSON"
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "start", "target": "doc_extractor", "sourceHandle": "source", "targetHandle": "target", "data": {} },
+      { "id": "e2", "source": "doc_extractor", "target": "llm_extract", "sourceHandle": "source", "targetHandle": "target", "data": {} },
+      { "id": "e3", "source": "llm_extract", "target": "llm_translate", "sourceHandle": "source", "targetHandle": "target", "data": {} },
+      { "id": "e4", "source": "llm_translate", "target": "end", "sourceHandle": "source", "targetHandle": "target", "data": {} }
+    ]
+  },
+  "environment_variables": [],
+  "sensitive_environment_variables": []
+}

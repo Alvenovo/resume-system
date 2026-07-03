@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中文简历 → 日文简历 自动生成系统</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  color: #333;
+}
+.header {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header h1 { font-size: 20px; font-weight: 700; }
+.header .sub { color: #888; font-size: 13px; }
+.container {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.upload-zone {
+  border: 2px dashed #d0d7de;
+  border-radius: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: #fafbfc;
+}
+.upload-zone:hover { border-color: #4a90d9; background: #f0f6ff; }
+.upload-zone.drag-over { border-color: #2ea043; background: #f0fff4; }
+.upload-zone .icon { font-size: 40px; margin-bottom: 10px; }
+.upload-zone .text { color: #666; font-size: 14px; }
+.upload-zone .hint { color: #999; font-size: 12px; margin-top: 6px; }
+input[type="file"] { display: none; }
+.btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: #4a90d9; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #357abd; }
+.btn-success { background: #2ea043; color: #fff; }
+.btn-success:hover:not(:disabled) { background: #238636; }
+.btn-outline { background: #fff; color: #4a90d9; border: 1px solid #4a90d9; }
+.btn-outline:hover:not(:disabled) { background: #f0f6ff; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.status-bar {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.status-item {
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.status-pending { background: #fff3cd; color: #856404; }
+.status-success { background: #d4edda; color: #155724; }
+.status-error { background: #f8d7da; color: #721c24; }
+.status-active { background: #cce5ff; color: #004085; }
+pre {
+  background: #f6f8fa;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 360px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #e1e4e8;
+  margin-bottom: 16px;
+}
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+.tab.active { color: #4a90d9; border-bottom-color: #4a90d9; }
+.tab:hover { color: #4a90d9; }
+.hidden { display: none !important; }
+.progress-steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #999;
+}
+.progress-step .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e1e4e8;
+  flex-shrink: 0;
+}
+.progress-step.done .dot { background: #2ea043; }
+.progress-step.active .dot { background: #4a90d9; animation: pulse 1.5s infinite; }
+.progress-line {
+  flex: 1;
+  height: 2px;
+  background: #e1e4e8;
+  margin: 0 8px;
+  min-width: 20px;
+}
+.progress-line.done { background: #2ea043; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.loading { display: inline-block; width: 16px; height: 16px; border: 2px solid #ccc; border-top-color: #4a90d9; border-radius: 50%; animation: spin .6s linear infinite; }
+@keyframes spin { to {transform:rotate(360deg)} }
+.footer { text-align: center; padding: 24px; color: #999; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <span style="font-size:28px">📄</span>
+  <div>
+    <h1>中文简历 → 日文简历 自动生成系统</h1>
+    <div class="sub">アップロード → 解析 → 翻訳 → PDF出力</div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 上传卡片 -->
+  <div class="card" id="uploadCard">
+    <h2>📤 1. 上传简历</h2>
+    <div class="upload-zone" id="uploadZone">
+      <div class="icon">📁</div>
+      <div class="text">点击上传或拖拽文件到此处</div>
+      <div class="hint">支持 PDF / DOCX / JPG / PNG，最大 10MB</div>
+    </div>
+    <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.bmp">
+    <div class="btn-group" style="margin-top:12px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="ocrToggle"> 启用OCR（扫描件识别）
+      </label>
+    </div>
+    <div id="fileInfo" class="hidden" style="margin-top:12px;padding:10px;background:#f0f6ff;border-radius:8px;font-size:13px"></div>
+  </div>
+
+  <!-- 进度条 -->
+  <div class="progress-steps hidden" id="progressBar">
+    <div class="progress-step" id="stepUpload"><span class="dot"></span>上传</div>
+    <div class="progress-line" id="lineParse"></div>
+    <div class="progress-step" id="stepParse"><span class="dot"></span>解析</div>
+    <div class="progress-line" id="lineTranslate"></div>
+    <div class="progress-step" id="stepTranslate"><span class="dot"></span>翻译</div>
+    <div class="progress-line" id="linePdf"></div>
+    <div class="progress-step" id="stepPdf"><span class="dot"></span>PDF</div>
+  </div>
+
+  <!-- 操作按钮 -->
+  <div class="btn-group hidden" id="actionButtons">
+    <button class="btn btn-primary" id="btnParse" disabled>🔍 解析简历</button>
+    <button class="btn btn-primary" id="btnTranslate" disabled>🌐 翻译为日文</button>
+    <button class="btn btn-success" id="btnGeneratePdf" disabled>📄 生成PDF</button>
+    <button class="btn btn-outline" id="btnAllInOne" disabled>⚡ 一键全流程</button>
+  </div>
+
+  <!-- 结果显示 -->
+  <div class="card hidden" id="resultCard">
+    <h2>📋 处理结果</h2>
+    <div class="tabs">
+      <div class="tab active" data-tab="parsed">📋 解析结果</div>
+      <div class="tab" data-tab="translated">🌐 日文翻译</div>
+      <div class="tab" data-tab="preview">📄 PDF预览</div>
+    </div>
+    <div id="tabParsed"><pre id="parsedJson">等待解析...</pre></div>
+    <div id="tabTranslated" class="hidden"><pre id="translatedJson">等待翻译...</pre></div>
+    <div id="tabPreview" class="hidden">
+      <div style="text-align:center;padding:20px">
+        <button class="btn btn-success" id="btnDownload" disabled>⬇️ 下载日文简历PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">基于 Dify + FastAPI | 简历解析与日文简历生成系统 v1.0</div>
+
+<script>
+// ========== 全局状态 ==========
+const API = '';  // 同源，无需前缀
+let state = { fileId: null, file: null, parsed: null, translated: null, pdfReady: false };
+
+// ========== DOM 元素 ==========
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+const fileInfo = document.getElementById('fileInfo');
+const progressBar = document.getElementById('progressBar');
+const actionButtons = document.getElementById('actionButtons');
+const resultCard = document.getElementById('resultCard');
+const btnParse = document.getElementById('btnParse');
+const btnTranslate = document.getElementById('btnTranslate');
+const btnGeneratePdf = document.getElementById('btnGeneratePdf');
+const btnAllInOne = document.getElementById('btnAllInOne');
+const btnDownload = document.getElementById('btnDownload');
+const ocrToggle = document.getElementById('ocrToggle');
+
+// ========== 上传处理 ==========
+uploadZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadZone.classList.add('drag-over');
+});
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+async function handleFile(file) {
+  state.file = file;
+  fileInfo.classList.remove('hidden');
+  fileInfo.innerHTML = `<strong>📎 ${file.name}</strong> (${formatSize(file.size)}) <span class="loading"></span> 上传中...`;
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const resp = await fetch(API + '/api/upload_resume', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || '上传失败');
+
+    state.fileId = data.file_id;
+    fileInfo.innerHTML = `<strong>✅ ${file.name}</strong> (${formatSize(file.size)}) — 上传成功 (ID: ${data.file_id})`;
+    updateUI('uploaded');
+  } catch (err) {
+    fileInfo.innerHTML = `<strong>❌ 上传失败:</strong> ${err.message}`;
+  }
+}
+
+// ========== 按钮事件 ==========
+btnParse.addEventListener('click', parseResume);
+btnTranslate.addEventListener('click', translateResume);
+btnGeneratePdf.addEventListener('click', generatePdf);
+btnAllInOne.addEventListener('click', processAll);
+
+async function parseResume() {
+  setLoading(btnParse, true);
+  updateStep('stepParse', 'active');
+
+  const formData = new FormData();
+  formData.append('file_id', state.fileId);
+  formData.append('use_ocr', ocrToggle.checked);
+
+  try {
+    const resp = await fetch(API + '/api/parse_resume', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail);
+
+    state.parsed = data.parsed_data;
+    document.getElementById('parsedJson').textContent = JSON.stringify(state.parsed, null, 2);
+    updateStep('stepParse', 'done');
+    updateUI('parsed');
+  } catch (err) {
+    alert('解析失败: ' + err.message);
+    updateStep('stepParse', 'error');
+  } finally {
+    setLoading(btnParse, false);
+  }
+}
+
+async function translateResume() {
+  setLoading(btnTranslate, true);
+  updateStep('stepTranslate', 'active');
+
+  const formData = new FormData();
+  formData.append('file_id', state.fileId);
+
+  try {
+    const resp = await fetch(API + '/api/translate_resume', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail);
+
+    state.translated = data.translated_data;
+    document.getElementById('translatedJson').textContent = JSON.stringify(state.translated, null, 2);
+    updateStep('stepTranslate', 'done');
+    updateUI('translated');
+  } catch (err) {
+    alert('翻译失败: ' + err.message);
+    updateStep('stepTranslate', 'error');
+  } finally {
+    setLoading(btnTranslate, false);
+  }
+}
+
+async function generatePdf() {
+  setLoading(btnGeneratePdf, true);
+  updateStep('stepPdf', 'active');
+
+  const formData = new FormData();
+  formData.append('file_id', state.fileId);
+  formData.append('use_translated', 'true');
+
+  try {
+    const resp = await fetch(API + '/api/generate_pdf', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail);
+
+    state.pdfReady = true;
+    updateStep('stepPdf', 'done');
+    updateUI('completed');
+    btnDownload.disabled = false;
+    btnDownload.onclick = () => {
+      window.open(API + '/api/download/' + state.fileId, '_blank');
+    };
+  } catch (err) {
+    alert('PDF生成失败: ' + err.message);
+    updateStep('stepPdf', 'error');
+  } finally {
+    setLoading(btnGeneratePdf, false);
+  }
+}
+
+async function processAll() {
+  setLoading(btnAllInOne, true);
+  ['stepUpload','stepParse','stepTranslate','stepPdf'].forEach(s => updateStep(s, s==='stepParse'?'active':''));
+  progressBar.classList.remove('hidden');
+
+  const formData = new FormData();
+  formData.append('file', state.file);
+  formData.append('use_ocr', ocrToggle.checked);
+
+  try {
+    const resp = await fetch(API + '/api/process_all', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail);
+
+    state.fileId = data.file_id;
+    state.parsed = data.parsed_data;
+    state.translated = data.translated_data;
+    state.pdfReady = true;
+
+    document.getElementById('parsedJson').textContent = JSON.stringify(state.parsed, null, 2);
+    document.getElementById('translatedJson').textContent = JSON.stringify(state.translated, null, 2);
+
+    updateStep('stepUpload', 'done');
+    updateStep('stepParse', 'done');
+    updateStep('stepTranslate', 'done');
+    updateStep('stepPdf', 'done');
+    updateUI('completed');
+
+    btnDownload.disabled = false;
+    btnDownload.onclick = () => {
+      window.open(API + '/api/download/' + state.fileId, '_blank');
+    };
+  } catch (err) {
+    alert('处理失败: ' + err.message);
+  } finally {
+    setLoading(btnAllInOne, false);
+  }
+}
+
+// ========== UI 更新 ==========
+function updateUI(status) {
+  progressBar.classList.remove('hidden');
+  actionButtons.classList.remove('hidden');
+  resultCard.classList.remove('hidden');
+
+  switch(status) {
+    case 'uploaded':
+      btnParse.disabled = false;
+      btnAllInOne.disabled = false;
+      break;
+    case 'parsed':
+      btnParse.disabled = true;
+      btnTranslate.disabled = false;
+      document.querySelector('[data-tab="parsed"]').click();
+      break;
+    case 'translated':
+      btnTranslate.disabled = true;
+      btnGeneratePdf.disabled = false;
+      document.querySelector('[data-tab="translated"]').click();
+      break;
+    case 'completed':
+      btnGeneratePdf.disabled = true;
+      break;
+  }
+}
+
+function updateStep(stepId, status) {
+  const el = document.getElementById(stepId);
+  el.classList.remove('done', 'active');
+  if (status === 'done') el.classList.add('done');
+  if (status === 'active') el.classList.add('active');
+
+  const lineMap = {stepParse:'lineParse', stepTranslate:'lineTranslate', stepPdf:'linePdf'};
+  if (lineMap[stepId]) {
+    const line = document.getElementById(lineMap[stepId]);
+    line.classList.remove('done');
+    if (status === 'done') line.classList.add('done');
+  }
+}
+
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  if (loading) {
+    btn.dataset.origText = btn.textContent;
+    btn.innerHTML = '<span class="loading"></span> 处理中...';
+  } else {
+    btn.textContent = btn.dataset.origText || btn.textContent;
+  }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+// ========== Tab 切换 ==========
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tabParsed').classList.toggle('hidden', tab.dataset.tab !== 'parsed');
+    document.getElementById('tabTranslated').classList.toggle('hidden', tab.dataset.tab !== 'translated');
+    document.getElementById('tabPreview').classList.toggle('hidden', tab.dataset.tab !== 'preview');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+.env
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+
+# Uploads & Outputs (generated at runtime)
+outputs/*.pdf
+uploads/*.pdf
+uploads/*.docx
+
+# Keep directory structure
+!outputs/.gitkeep
+!uploads/.gitkeep
+
+# OS
+Thumbs.db
+Desktop.ini
